@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.9', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt flake8
+      - name: Byte-compile sources
+        run: python -m py_compile main.py website/__init__.py website/auth.py website/models.py website/views.py
+      - name: Lint with flake8
+        run: flake8 .
+      - name: Smoke test
+        run: |
+          python - <<'PY'
+          from website import create_app
+          app = create_app()
+          client = app.test_client()
+          assert client.get('/login').status_code == 200
+          assert client.get('/sign-up').status_code == 200
+          assert client.get('/').status_code == 302
+          PY

@@ -74,7 +74,8 @@ Then open http://127.0.0.1:5000/ . On first start the SQLite database is created
 │   ├── models.py           # User and Note models
 │   ├── static/index.js     # Client-side note deletion
 │   └── templates/          # base, home, login and sign_up templates
-└── LICENSE
+├── LICENSE
+└── .github/workflows/ci.yml   # CI: compile, flake8, smoke test
 ```
 
 ## Usage example
