@@ -1,3 +1,4 @@
+"""Authentication routes: login, logout and sign-up."""
 from flask import Blueprint, render_template, request, flash, redirect, url_for
 from .models import User
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -11,8 +12,8 @@ auth = Blueprint('auth', __name__)
 @auth.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        email = request.form.get('email')
-        password = request.form.get('password')
+        email = (request.form.get('email') or '').strip()
+        password = request.form.get('password') or ''
 
         user = User.query.filter_by(email=email).first()
         if user:
@@ -38,10 +39,10 @@ def logout():
 @auth.route('/sign-up', methods=['GET', 'POST'])
 def sign_up():
     if request.method == 'POST':
-        email = request.form.get('email')
-        first_name = request.form.get('firstName')
-        password1 = request.form.get('password1')
-        password2 = request.form.get('password2')
+        email = (request.form.get('email') or '').strip()
+        first_name = (request.form.get('firstName') or '').strip()
+        password1 = request.form.get('password1') or ''
+        password2 = request.form.get('password2') or ''
 
         user = User.query.filter_by(email=email).first()
         if user:
@@ -55,8 +56,10 @@ def sign_up():
         elif len(password1) < 7:
             flash('Password must be at least 7 characters.', category='error')
         else:
-            new_user = User(email=email, first_name=first_name, password=generate_password_hash(
-                password1, method='sha256'))
+            # Passwords are stored only as salted hashes, using Werkzeug's
+            # default hashing method.
+            new_user = User(email=email, first_name=first_name,
+                            password=generate_password_hash(password1))
             db.session.add(new_user)
             db.session.commit()
             login_user(new_user, remember=True)
